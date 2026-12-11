@@ -6,6 +6,30 @@
 <meta name="robots" content="noindex">
 <title>Astrex Auto - Изтегли приложението</title>
 <meta name="description" content="Оценка на щети, ремонт и максимална оферта за ударени автомобили. Изтегли Astrex Auto.">
+<script>
+// Тази страница стои зад отпечатаните QR стикери и адресът ѝ не се сменя.
+// Веднага пренасочва към страницата на сайта и ѝ казва от кой печат идва човекът:
+//   get.html?s=c                 -> https://astrexauto.com/get?s=cheren  (черният стикер)
+//   get.html?s=d                 -> https://astrexauto.com/get?s=zhalt   (жълтият стикер)
+//   без s или с друга стойност   -> https://astrexauto.com/get?s=print   (старият печат)
+// Ако пренасочването не стане, по-долу остават линк към сайта и бутонът за Google Play.
+(function () {
+  var SOURCES = { c: 'cheren', d: 'zhalt' };
+  var source = 'print';
+  try {
+    var m = /[?&]s=([^&#]*)/.exec(location.search);
+    if (m && Object.prototype.hasOwnProperty.call(SOURCES, m[1])) source = SOURCES[m[1]];
+  } catch (e) {}
+  window.__astrexSource = source;
+  try {
+    window.__astrexRedirect = true;
+    location.replace('https://astrexauto.com/get?s=' + source);
+  } catch (e) {
+    window.__astrexRedirect = false;
+  }
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://astrexauto.com/get?s=print"></noscript>
 <style>
   :root { color-scheme: light dark; }
   body {
@@ -64,6 +88,8 @@
 
 <p class="note" id="status" hidden></p>
 
+<!-- Резервен линк: вижда се, ако пренасочването не стане (например при спрян JavaScript). -->
+<a class="btn" id="site" href="https://astrexauto.com/get?s=print">Продължи към astrexauto.com</a>
 <a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.astrex.auto">Изтегли от Google Play</a>
 <a class="btn" id="ios" href="#" hidden>Изтегли от App Store</a>
 <p class="btn soon" id="ios-soon">App Store - очаквайте скоро</p>
@@ -87,6 +113,7 @@
     bg: {
       title: 'Astrex Auto - Изтегли приложението',
       tagline: 'Оценка на щети, ремонт и максимална оферта за ударени автомобили.',
+      site: 'Продължи към astrexauto.com',
       play: 'Изтегли от Google Play',
       ios: 'Изтегли от App Store',
       iosSoon: 'App Store - очаквайте скоро',
@@ -97,6 +124,7 @@
     en: {
       title: 'Astrex Auto - Get the app',
       tagline: 'Damage, repair cost and maximum bid estimates for damaged cars.',
+      site: 'Continue to astrexauto.com',
       play: 'Get it on Google Play',
       ios: 'Download on the App Store',
       iosSoon: 'App Store - coming soon',
@@ -113,6 +141,7 @@
   document.documentElement.lang = lang;
   document.title = t.title;
   $('tagline').textContent = t.tagline;
+  $('site').textContent = t.site;
   $('play').textContent = t.play;
   $('ios').textContent = t.ios;
   $('ios-soon').textContent = t.iosSoon;
@@ -120,9 +149,10 @@
   $('l-privacy').textContent = t.privacy;
   $('l-terms').textContent = t.terms;
 
-  // Етикет на източника: get.html?s=gtp -> вижда се в Play Console като кампания.
-  var m = /[?&]s=([A-Za-z0-9_-]{1,32})(?:&|$)/.exec(location.search);
-  var source = m ? m[1] : 'qr';
+  // Източникът е определен от скрипта най-горе: cheren, zhalt или print.
+  // Вижда се и в Play Console като кампания.
+  var source = window.__astrexSource || 'print';
+  $('site').href = 'https://astrexauto.com/get?s=' + source;
 
   var referrer = 'utm_source=qr&utm_medium=offline&utm_campaign=' + source;
   var playUrl = 'https://play.google.com/store/apps/details?id=' + PLAY_PACKAGE +
@@ -137,6 +167,10 @@
     $('ios').hidden = false;
     $('ios-soon').hidden = true;
   }
+
+  // Пренасочването към astrexauto.com вече е тръгнало (скриптът най-горе).
+  // Тогава не правим нищо повече - бутоните остават само за всеки случай.
+  if (window.__astrexRedirect) return;
 
   var ua = navigator.userAgent || '';
   var isAndroid = /Android/i.test(ua);
@@ -167,3 +201,5 @@
 
 </body>
 </html>
+
+
